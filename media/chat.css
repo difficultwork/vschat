@@ -1,0 +1,73 @@
+html, body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  box-sizing: border-box;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  overflow: hidden;
+}
+#toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.toolbar-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+}
+.toolbar-row input {
+  flex: 1 1 60px;
+  min-width: 0;
+  padding: 4px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+}
+.toolbar-row button {
+  padding: 4px 8px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toolbar-row button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  margin-bottom: 6px;
+}
+#messages div {
+  margin: 4px 0;
+  word-wrap: break-word;
+}
+.system {
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}
+.chat {
+  color: var(--vscode-foreground);
+}
+#input-area {
+  flex-shrink: 0;
+}
+#input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+}

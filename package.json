@@ -1,0 +1,63 @@
+{
+  "name": "vschat",
+  "displayName": "VSChat",
+  "description": "局域网聊天工具",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "activationEvents": [
+    "onView:vschat.sidebar"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vschat",
+          "title": "VSChat",
+          "icon": "media/chat.svg"
+        }
+      ]
+    },
+    "views": {
+      "vschat": [
+        {
+          "type": "webview",
+          "id": "vschat.sidebar",
+          "name": "聊天"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vschat.startServer",
+        "title": "VSChat: 启动服务器"
+      },
+      { "command": "vschat.stopServer", "title": "VSChat: 停止服务器" },
+      {
+        "command": "vschat.connect",
+        "title": "VSChat: 连接服务器"
+      },
+      { "command": "vschat.disconnect", "title": "VSChat: 断开连接" },
+      {
+        "command": "vschat.setNickname",
+        "title": "VSChat: 设置昵称"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.80.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.13.0"
+  }
+}
