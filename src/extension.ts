@@ -13,7 +13,8 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('vschat.stopServer', () => provider.stopServer()),
     vscode.commands.registerCommand('vschat.connect', () => provider.connectToServer()),
     vscode.commands.registerCommand('vschat.disconnect', () => provider.disconnect()),
-    vscode.commands.registerCommand('vschat.setNickname', () => provider.setNickname())
+    vscode.commands.registerCommand('vschat.setNickname', () => provider.setNickname()),
+    vscode.commands.registerCommand('vschat.sendFile', () => provider.pickAndSendFile())
   );
 }
 

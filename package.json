@@ -2,7 +2,7 @@
   "name": "vschat",
   "displayName": "VSChat",
   "description": "局域网聊天工具",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -43,6 +43,10 @@
       {
         "command": "vschat.setNickname",
         "title": "VSChat: 设置昵称"
+      },
+      {
+        "command": "vschat.sendFile",
+        "title": "VSChat: 发送文件"
       }
     ]
   },

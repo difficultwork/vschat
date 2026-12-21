@@ -61,13 +61,77 @@ body {
   color: var(--vscode-foreground);
 }
 #input-area {
+  display: flex;
+  gap: 4px;
   flex-shrink: 0;
 }
+#input-area button {
+  padding: 4px 8px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#input-area button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
 #input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   box-sizing: border-box;
   padding: 6px;
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
   border: 1px solid var(--vscode-input-border);
+}
+/* 文件传输进度（hidden 属性由 :not 保护，避免被 display:flex 覆盖） */
+#transfer:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.transfer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.transfer-row .t-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vscode-descriptionForeground);
+}
+.transfer-row progress {
+  width: 90px;
+  height: 4px;
+}
+.transfer-cancel {
+  padding: 2px 8px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.transfer-cancel:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+.file {
+  color: var(--vscode-foreground);
+}
+/* 置灰外观：自定义的按钮/输入框配色会覆盖浏览器默认的 disabled 样式，
+   必须显式降低不透明度，否则禁用态只有行为没有视觉反馈。
+   规则放在末尾，确保优先级不低于 :hover。 */
+#toolbar button:disabled,
+#input-area button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#toolbar input:disabled {
+  opacity: 0.6;
 }

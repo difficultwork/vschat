@@ -6,6 +6,8 @@ const portEl = document.getElementById('port');
 
 const btnServer = document.getElementById('btn-server');
 const btnConnect = document.getElementById('btn-connect');
+const btnFile = document.getElementById('btn-file');
+const transferEl = document.getElementById('transfer');
 let serverRunning = false;
 // disconnected | connecting | connected | reconnecting
 let clientState = 'disconnected';
@@ -25,20 +27,65 @@ function sysMsg(text) {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function renderConnectButton() {
+function fmtSize(n) {
+  if (n == null) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+// 文件传输进度行：按传输 id 增删，行内带「取消」按钮
+function getTransferRow(id) {
+  let row = transferEl.querySelector('.transfer-row[data-id="' + id + '"]');
+  if (!row) {
+    row = document.createElement('div');
+    row.className = 'transfer-row';
+    row.dataset.id = id;
+    const name = document.createElement('span');
+    name.className = 't-name';
+    const prog = document.createElement('progress');
+    prog.max = 100;
+    prog.value = 0;
+    const cancel = document.createElement('button');
+    cancel.className = 'transfer-cancel';
+    cancel.textContent = '取消';
+    cancel.addEventListener('click', () => {
+      vscode.postMessage({ type: 'cancelTransfer', id });
+    });
+    row.appendChild(name);
+    row.appendChild(prog);
+    row.appendChild(cancel);
+    transferEl.appendChild(row);
+    transferEl.hidden = false;
+  }
+  return row;
+}
+
+function removeTransferRow(id) {
+  const row = transferEl.querySelector('.transfer-row[data-id="' + id + '"]');
+  if (row) row.remove();
+  if (!transferEl.querySelector('.transfer-row')) transferEl.hidden = true;
+}
+
+// 按钮状态统一渲染：两个按钮的可用性互相依赖（服务器/客户端角色互斥）
+function renderButtons() {
+  // 服务器按钮：运行中始终可点击（需要能随时停止）；
+  // 未运行且客户端角色活跃（连接中/已连接/重连中）时置灰
+  btnServer.textContent = serverRunning ? '停止服务器' : '启动服务器';
+  btnServer.disabled = !serverRunning && clientState !== 'disconnected';
+
   if (clientState === 'connected') {
     btnConnect.textContent = '断开';
-    btnConnect.disabled = false;
   } else if (clientState === 'connecting') {
     btnConnect.textContent = '连接中…';
-    btnConnect.disabled = true;
   } else if (clientState === 'reconnecting') {
     btnConnect.textContent = '停止重连';
-    btnConnect.disabled = false;
   } else {
     btnConnect.textContent = '连接';
-    btnConnect.disabled = false;
   }
+  // 连接按钮：连接过程中（原有行为）与服务器运行中（角色互斥）置灰
+  btnConnect.disabled = clientState === 'connecting' || serverRunning;
+
   // 非空闲状态下锁定地址输入，避免改了输入框却和实际连接目标不一致
   const lock = clientState !== 'disconnected';
   ipEl.disabled = lock;
@@ -53,6 +100,10 @@ document.getElementById('btn-nick').addEventListener('click', () => {
 btnServer.addEventListener('click', () => {
   if (btnServer.disabled) return;
   vscode.postMessage({ type: serverRunning ? 'stopServer' : 'startServer' });
+});
+
+btnFile.addEventListener('click', () => {
+  vscode.postMessage({ type: 'sendFile' });
 });
 
 btnConnect.addEventListener('click', () => {
@@ -82,13 +133,34 @@ window.addEventListener('message', (event) => {
 
   if (type === 'message') {
     const div = document.createElement('div');
-    div.className = msg.type === 'system' ? 'system' : 'chat';
     const time = new Date(msg.time).toLocaleTimeString();
-    div.textContent = msg.type === 'system'
-      ? `[${time}] ${msg.text}`
-      : `[${time}] ${msg.from}: ${msg.text}`;
+    let text;
+    if (msg.type === 'system') {
+      div.className = 'system';
+      text = `[${time}] ${msg.text}`;
+    } else if (msg.type === 'file') {
+      div.className = 'file';
+      text = `[${time}] ${msg.from} 发送了文件：${msg.name}（${fmtSize(msg.size)}）`;
+    } else {
+      div.className = 'chat';
+      text = `[${time}] ${msg.from}: ${msg.text}`;
+    }
+    div.textContent = text;
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
+    return;
+  }
+
+  if (type === 'transfer') {
+    const row = getTransferRow(event.data.id);
+    row.querySelector('.t-name').textContent =
+      (event.data.dir === 'send' ? '发送：' : '接收：') + event.data.name;
+    row.querySelector('progress').value = event.data.percent;
+    return;
+  }
+
+  if (type === 'transferEnd') {
+    removeTransferRow(event.data.id);
     return;
   }
 
@@ -99,14 +171,13 @@ window.addEventListener('message', (event) => {
 
   if (type === 'serverState') {
     serverRunning = event.data.running;
-    btnServer.textContent = serverRunning ? '停止服务器' : '启动服务器';
-    btnServer.disabled = false;
+    renderButtons();
     return;
   }
 
   if (type === 'clientState') {
     clientState = event.data.state;
-    renderConnectButton();
+    renderButtons();
     return;
   }
 });
